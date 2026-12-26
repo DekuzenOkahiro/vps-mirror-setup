@@ -97,16 +97,4 @@ rclone listremotes
 
 ---
 
-## 🔒 Catatan Keamanan
-
-> [!CAUTION]
-> **Jangan pernah meng-upload `rclone.conf`, file `.env`, atau session Telegram (`.session`) ke repositori GitHub publik.** File tersebut berisi token akses dan kredensial akun Anda. File `.gitignore` sudah disiapkan untuk membantu mencegah file sensitif ikut ter-commit.
-
----
-
-&lt;div align=&quot;center&quot;&gt;
-
 Dibuat untuk mempercepat setup VPS mirroring Anda.  
-Jika bermanfaat, jangan lupa berikan ⭐ pada repositori ini!
-
-&lt;/div&gt;
