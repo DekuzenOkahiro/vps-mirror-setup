@@ -136,4 +136,4 @@ rclone listremotes
 
 ---
 
-Dibuat untuk mempercepat setup VPS mirroring, 26 Desember 2026.
+Dibuat untuk mirroring, 26 Desember 2026.
