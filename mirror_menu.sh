@@ -1,0 +1,324 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Mirroring & Download Interactive Menu (TUI) untuk Google Cloud Shell & VPS
+# Eksekusi langsung semua metode dari cheatsheet (tanpa install GUI/desktop).
+# ==============================================================================
+
+set -u
+
+# Warna
+CYAN='\033[0;36m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+RED='\033[0;31m'
+BLUE='\033[0;34m'
+BOLD='\033[1m'
+NC='\033[0m'
+
+# Default tracker torrent
+DEFAULT_TRACKERS="udp://tracker.opentrackr.org:1337/announce,udp://tracker.torrent.eu.org:451/announce,udp://open.stealth.si:80/announce,http://opentrackr.org"
+
+header() {
+  clear 2>/dev/null || true
+  echo -e "${CYAN}${BOLD}================================================================${NC}"
+  echo -e "${CYAN}${BOLD}         MIRRORING & DOWNLOAD MENU — CLOUD SHELL / VPS          ${NC}"
+  echo -e "${CYAN}${BOLD}================================================================${NC}"
+  echo -e "  Direktori aktif : ${YELLOW}$(pwd)${NC}"
+  echo -e "${CYAN}----------------------------------------------------------------${NC}"
+}
+
+pause() {
+  echo ""
+  read -r -p "Tekan [Enter] untuk kembali ke menu..." _
+}
+
+# Helper untuk memilih file dari folder saat ini atau ketik manual
+pick_file() {
+  local prompt_msg="$1"
+  local var_name="$2"
+  local files=()
+  local i=1
+
+  while IFS= read -r f; do
+    files+=("$f")
+  done < <(find . -maxdepth 1 -type f ! -name ".*" -printf "%f\n" 2>/dev/null | sort)
+
+  if [[ "${#files[@]}" -gt 0 ]]; then
+    echo -e "${BLUE}File di direktori saat ini:${NC}"
+    for f in "${files[@]}"; do
+      local sz
+      sz="$(du -h "$f" 2>/dev/null | cut -f1)"
+      printf "  [%2d] %s (%s)\n" "$i" "$f" "$sz"
+      ((i++))
+    done
+    echo ""
+  fi
+
+  read -r -p "$prompt_msg (nomor file atau path): " input
+  if [[ "$input" =~ ^[0-9]+$ ]] && [[ "$input" -ge 1 ]] && [[ "$input" -le "${#files[@]}" ]]; then
+    printf -v "$var_name" '%s' "${files[$((input - 1))]}"
+  else
+    # Hilangkan kutip ganda jika user mem-paste path ber-kutip
+    input="${input%\"}"
+    input="${input#\"}"
+    printf -v "$var_name" '%s' "$input"
+  fi
+}
+
+# (1) Download Direct OneDrive
+menu_onedrive_direct() {
+  header
+  echo -e "${BOLD}(1) DOWNLOAD DIRECT ONEDRIVE (Share Link)${NC}"
+  echo ""
+  local default_url="https://ulmacid-my.sharepoint.com/personal/2110415210011_mhs_ulm_ac_id/_layouts/15/download.aspx?share"
+  read -r -p "Share / Redirect URL [$default_url]: " od_url
+  od_url="${od_url:-$default_url}"
+
+  echo ""
+  echo -e "${YELLOW}Catatan:${NC} Share link OneDrive biasanya paling lancar dibuka di browser."
+  echo "Jika gagal, ambil URL final setelah redirect lalu jalankan dengan:"
+  echo "  [1] aria2c (disarankan di VPS/Cloud Shell)"
+  echo "  [2] wget"
+  echo "  [0] Batal / Kembali"
+  read -r -p "Pilihan Anda [1]: " sub
+  sub="${sub:-1}"
+
+  case "$sub" in
+    1)
+      read -r -p "Nama file output (kosongkan untuk otomatis): " out_name
+      if [[ -n "$out_name" ]]; then
+        aria2c -x 16 -s 16 -k 1M -c -o "$out_name" "$od_url"
+      else
+        aria2c -x 16 -s 16 -k 1M -c "$od_url"
+      fi
+      ;;
+    2)
+      read -r -p "Nama file output (kosongkan untuk otomatis): " out_name
+      if [[ -n "$out_name" ]]; then
+        wget --content-disposition -c -O "$out_name" "$od_url"
+      else
+        wget --content-disposition -c "$od_url"
+      fi
+      ;;
+    *)
+      echo "Dibatalkan."
+      ;;
+  esac
+  pause
+}
+
+# (2) Upload Direct OneDrive (rclone)
+menu_rclone_upload() {
+  header
+  echo -e "${BOLD}(2) UPLOAD DIRECT ONEDRIVE (rclone)${NC}"
+  echo ""
+  local filename=""
+  pick_file "Pilih file yang akan di-upload" filename
+  if [[ -z "$filename" ]] || [[ ! -e "$filename" ]]; then
+    echo -e "${RED}[ERROR]${NC} File '${filename}' tidak ditemukan."
+    pause
+    return
+  fi
+
+  read -r -p "Remote tujuan [OneDriveDedy:Mirror]: " remote
+  remote="${remote:-OneDriveDedy:Mirror}"
+  read -r -p "Chunk size [120M]: " chunk_size
+  chunk_size="${chunk_size:-120M}"
+  read -r -p "Multi-thread streams [8]: " streams
+  streams="${streams:-8}"
+  read -r -p "Multi-thread cutoff [50M]: " cutoff
+  cutoff="${cutoff:-50M}"
+
+  echo ""
+  echo -e "${GREEN}[RUN]${NC} rclone copy \"$filename\" \"$remote\" -P --onedrive-chunk-size $chunk_size --multi-thread-streams $streams --multi-thread-cutoff $cutoff"
+  echo ""
+  rclone copy "$filename" "$remote" -P \
+    --onedrive-chunk-size "$chunk_size" \
+    --multi-thread-streams "$streams" \
+    --multi-thread-cutoff "$cutoff"
+  pause
+}
+
+# (3) Download dengan wget + cookies
+menu_wget_cookies() {
+  header
+  echo -e "${BOLD}(3) DOWNLOAD DENGAN WGET + COOKIES${NC}"
+  echo ""
+  read -r -p "File cookies [cookies.txt]: " cookies
+  cookies="${cookies:-cookies.txt}"
+  read -r -p "Referer [https://www.needrom.com]: " referer
+  referer="${referer:-https://www.needrom.com}"
+  read -r -p "Nama file output [namefil.ext]: " out_name
+  out_name="${out_name:-namefil.ext}"
+  read -r -p "Direct link: " dl_url
+
+  if [[ -z "$dl_url" ]]; then
+    echo -e "${RED}[ERROR]${NC} Direct link tidak boleh kosong."
+    pause
+    return
+  fi
+  if [[ ! -f "$cookies" ]]; then
+    echo -e "${YELLOW}[WARN]${NC} File cookies '$cookies' tidak ditemukan. wget akan tetap mencoba mengunduh."
+  fi
+
+  echo ""
+  echo -e "${GREEN}[RUN]${NC} wget --load-cookies=\"$cookies\" --referer=\"$referer\" -O \"$out_name\" \"$dl_url\""
+  echo ""
+  wget --load-cookies="$cookies" --referer="$referer" -O "$out_name" "$dl_url"
+  pause
+}
+
+# (4) Download dengan aria2 (di VPS)
+menu_aria2_direct() {
+  header
+  echo -e "${BOLD}(4) DOWNLOAD DENGAN ARIA2 (di VPS / Cloud Shell)${NC}"
+  echo ""
+  read -r -p "Direct link: " dl_url
+  if [[ -z "$dl_url" ]]; then
+    echo -e "${RED}[ERROR]${NC} Direct link tidak boleh kosong."
+    pause
+    return
+  fi
+  read -r -p "Nama output (kosongkan untuk otomatis): " out_name
+  read -r -p "Max koneksi -x [16]: " x_conn
+  x_conn="${x_conn:-16}"
+  read -r -p "Split -s [16]: " s_split
+  s_split="${s_split:-16}"
+  read -r -p "Chunk -k [1M]: " k_chunk
+  k_chunk="${k_chunk:-1M}"
+
+  echo ""
+  if [[ -n "$out_name" ]]; then
+    echo -e "${GREEN}[RUN]${NC} aria2c -x $x_conn -s $s_split -k $k_chunk -c -o \"$out_name\" \"$dl_url\""
+    echo ""
+    aria2c -x "$x_conn" -s "$s_split" -k "$k_chunk" -c -o "$out_name" "$dl_url"
+  else
+    echo -e "${GREEN}[RUN]${NC} aria2c -x $x_conn -s $s_split -k $k_chunk -c \"$dl_url\""
+    echo ""
+    aria2c -x "$x_conn" -s "$s_split" -k "$k_chunk" -c "$dl_url"
+  fi
+  pause
+}
+
+# (5) Download Torrent dengan aria2
+menu_aria2_torrent() {
+  header
+  echo -e "${BOLD}(5) DOWNLOAD TORRENT DENGAN ARIA2${NC}"
+  echo ""
+  read -r -p "Magnet link: " magnet
+  if [[ -z "$magnet" ]]; then
+    echo -e "${RED}[ERROR]${NC} Magnet link tidak boleh kosong."
+    pause
+    return
+  fi
+  read -r -p "Gunakan daftar tracker bawaan? [Y/n]: " use_def
+  use_def="${use_def:-Y}"
+  local trackers="$DEFAULT_TRACKERS"
+  if [[ "$use_def" =~ ^[Nn]$ ]]; then
+    read -r -p "Masukkan tracker (pisahkan koma): " trackers
+  fi
+
+  echo ""
+  echo -e "${GREEN}[RUN]${NC} Menjalankan aria2c torrent (tanpa seeding, IPv6 nonaktif)..."
+  echo ""
+  aria2c \
+    --disable-ipv6=true \
+    --seed-time=0 \
+    --summary-interval=0 \
+    --bt-max-peers=0 \
+    --bt-request-peer-speed-limit=0 \
+    --enable-dht=true \
+    --bt-enable-lpd=true \
+    --enable-peer-exchange=true \
+    --bt-tracker="$trackers" \
+    "$magnet"
+  pause
+}
+
+# (6) Upload file ke tmpfiles.org
+menu_tmpfiles_upload() {
+  header
+  echo -e "${BOLD}(6) UPLOAD FILE KE TMPFILES.ORG${NC}"
+  echo ""
+  local filename=""
+  pick_file "Pilih file untuk di-upload" filename
+  if [[ -z "$filename" ]] || [[ ! -f "$filename" ]]; then
+    echo -e "${RED}[ERROR]${NC} File '${filename}' tidak ditemukan."
+    pause
+    return
+  fi
+
+  echo ""
+  echo -e "${GREEN}[RUN]${NC} Mengunggah '${filename}' ke tmpfiles.org..."
+  local resp
+  resp="$(curl -sS -F "file=@${filename}" https://tmpfiles.org/api/v1/upload)"
+  echo ""
+  echo -e "${BLUE}Response API:${NC} $resp"
+
+  if command -v python3 >/dev/null 2>&1; then
+    python3 - "$resp" << 'PY'
+import json, re, sys
+raw = sys.argv[1]
+try:
+    data = json.loads(raw)
+    url = data.get("data", {}).get("url", "")
+    if url:
+        dl = re.sub(r'^(https?://tmpfiles\.org/)(?!dl/)', r'\1dl/', url, flags=re.I)
+        print("\n================================================================")
+        print("URL Halaman     :", url)
+        print("Direct Download :", dl)
+        print("================================================================")
+except Exception:
+    pass
+PY
+  fi
+  pause
+}
+
+# (7) Cek status tools & remote rclone
+menu_status() {
+  header
+  echo -e "${BOLD}(7) STATUS TOOLS & KONFIGURASI RCLONE${NC}"
+  echo ""
+  printf "%-18s : %s\n" "rclone"          "$(rclone version 2>/dev/null | head -n 1 || echo 'TIDAK DITEMUKAN')"
+  printf "%-18s : %s\n" "aria2c"          "$(aria2c --version 2>/dev/null | head -n 1 || echo 'TIDAK DITEMUKAN')"
+  printf "%-18s : %s\n" "wget"            "$(wget --version 2>/dev/null | head -n 1 || echo 'TIDAK DITEMUKAN')"
+  printf "%-18s : %s\n" "curl"            "$(curl --version 2>/dev/null | head -n 1 || echo 'TIDAK DITEMUKAN')"
+  printf "%-18s : %s\n" "gdown"           "$(command -v gdown || echo 'TIDAK DITEMUKAN')"
+  printf "%-18s : %s\n" "mediafire-dl"    "$(command -v mediafire-dl || echo 'TIDAK DITEMUKAN')"
+  printf "%-18s : %s\n" "telegram-upload" "$(command -v telegram-upload || echo 'TIDAK DITEMUKAN')"
+  echo ""
+  echo -e "${BLUE}Lokasi config rclone:${NC}"
+  rclone config file || true
+  echo ""
+  echo -e "${BLUE}Daftar remote rclone:${NC}"
+  rclone listremotes || true
+  pause
+}
+
+# Main loop
+while true; do
+  header
+  echo -e "  ${CYAN}[1]${NC} Download Direct OneDrive (Share Link / Redirect)"
+  echo -e "  ${CYAN}[2]${NC} Upload Direct OneDrive (rclone multi-thread)"
+  echo -e "  ${CYAN}[3]${NC} Download dengan wget + Cookies"
+  echo -e "  ${CYAN}[4]${NC} Download dengan aria2c (16 koneksi + resume)"
+  echo -e "  ${CYAN}[5]${NC} Download Torrent dengan aria2c (Magnet)"
+  echo -e "  ${CYAN}[6]${NC} Upload File ke tmpfiles.org (+ auto Direct URL)"
+  echo -e "  ${CYAN}[7]${NC} Cek Status Tools & Remote rclone"
+  echo -e "  ${RED}[0]${NC} Keluar"
+  echo -e "${CYAN}================================================================${NC}"
+  read -r -p "Pilih menu [0-7]: " choice
+
+  case "$choice" in
+    1) menu_onedrive_direct ;;
+    2) menu_rclone_upload ;;
+    3) menu_wget_cookies ;;
+    4) menu_aria2_direct ;;
+    5) menu_aria2_torrent ;;
+    6) menu_tmpfiles_upload ;;
+    7) menu_status ;;
+    0) echo -e "${GREEN}Selesai. Sampai jumpa!${NC}"; exit 0 ;;
+    *) echo -e "${RED}Pilihan tidak valid.${NC}"; sleep 1 ;;
+  esac
+done
