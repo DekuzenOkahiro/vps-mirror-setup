@@ -1,4 +1,4 @@
-<div align="center">
+&lt;div align=&quot;center&quot;&gt;
 
 # ⚡ VPS Mirroring Auto-Setup
 
@@ -6,19 +6,19 @@
 
 Unduh otomatis dari Google Drive, MediaFire, dan HTTP — lalu unggah ke Cloud atau Telegram tanpa setup manual berulang.
 
-<br />
+&lt;br /&gt;
 
-[[https://img.shields.io/badge/OS-Ubuntu%20%7C%20Debian-E95420?style=for-the-badge&logo=ubuntu&logoColor=white](https://img.shields.io/badge/OS-Ubuntu%20%7C%20Debian-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)]
-[[https://img.shields.io/badge/Script-Bash-121011?style=for-the-badge&logo=gnubash&logoColor=white](https://img.shields.io/badge/Script-Bash-121011?style=for-the-badge&logo=gnubash&logoColor=white)]
-[[https://img.shields.io/badge/Rust-Stable-000000?style=for-the-badge&logo=rust&logoColor=white](https://img.shields.io/badge/Rust-Stable-000000?style=for-the-badge&logo=rust&logoColor=white)]
-[https://img.shields.io/badge/Python-3.x%20%7C%20PEP%20668-3776AB?style=for-the-badge&logo=python&logoColor=white]
-[https://img.shields.io/badge/Rclone-Ready-3F76BF?style=for-the-badge&logo=rclone&logoColor=white]
 
-<br />
+
+
+
+
+
+&lt;br /&gt;
 
 [**Mulai Cepat**](#-mulai-cepat) • [**Gambaran Besar**](#-gambaran-besar) • [**Paket & Tools**](#-paket--tools) • [**Keamanan**](#-catatan-keamanan)
 
-</div>
+&lt;/div&gt;
 
 ---
 
@@ -120,9 +120,9 @@ rclone listremotes
 
 ---
 
-<div align="center">
+&lt;div align=&quot;center&quot;&gt;
 
 Dibuat untuk mempercepat setup VPS mirroring Anda.  
 Jika bermanfaat, jangan lupa berikan ⭐ pada repositori ini!
 
-</div>
+&lt;/div&gt;
