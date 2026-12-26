@@ -467,13 +467,13 @@ menu_gdrive_dl() {
       read -r -p "Nama file output (kosongkan untuk otomatis): " out_name
       echo ""
       if [[ -n "$out_name" ]]; then
-        echo -e "${GREEN}[RUN]${NC} gdown --fuzzy -O "$out_name" "$gd_url""
+        echo -e "${GREEN}[RUN]${NC} gdown -O "$out_name" "$gd_url""
         echo ""
-        gdown --fuzzy -O "$out_name" "$gd_url"
+        gdown -O "$out_name" "$gd_url"
       else
-        echo -e "${GREEN}[RUN]${NC} gdown --fuzzy "$gd_url""
+        echo -e "${GREEN}[RUN]${NC} gdown "$gd_url""
         echo ""
-        gdown --fuzzy "$gd_url"
+        gdown "$gd_url"
       fi
       ;;
     2)
