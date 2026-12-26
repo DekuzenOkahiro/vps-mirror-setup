@@ -1,6 +1,6 @@
 # ⚡ VPS Mirroring Auto-Setup for DekuzenOkahiro
 
-** One Command Auto Setup Script VPS Debian/Ubuntu untuk kebutuhan mirroring**
+**One Command Auto Setup Script VPS Debian/Ubuntu untuk kebutuhan mirroring**
 
 Unduh otomatis dari Google Drive, MediaFire, dan HTTP — lalu unggah ke Cloud atau Telegram tanpa setup manual berulang.
 
