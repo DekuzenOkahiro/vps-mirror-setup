@@ -1,28 +1,12 @@
-&lt;div align=&quot;center&quot;&gt;
-
 # ⚡ VPS Mirroring Auto-Setup
 
 **Siapkan VPS Debian/Ubuntu untuk kebutuhan mirroring hanya dalam satu perintah.**
 
 Unduh otomatis dari Google Drive, MediaFire, dan HTTP — lalu unggah ke Cloud atau Telegram tanpa setup manual berulang.
 
-&lt;br /&gt;
-
-
-
-
-
-
-
-&lt;br /&gt;
-
-[**Mulai Cepat**](#-mulai-cepat) • [**Gambaran Besar**](#-gambaran-besar) • [**Paket & Tools**](#-paket--tools) • [**Keamanan**](#-catatan-keamanan)
-
-&lt;/div&gt;
-
 ---
 
-## 🧭 Gambaran Besar
+## 🧭 Apa ini?
 
 Satu script `idempotent` yang otomatis menyiapkan seluruh lingkungan mirroring dari VPS kosong hingga siap pakai:
 
