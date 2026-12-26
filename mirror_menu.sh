@@ -98,7 +98,7 @@ PYEOF
 # (1) Download Direct OneDrive
 menu_onedrive_direct() {
   header
-  echo -e "${BOLD}(1) DOWNLOAD DIRECT ONEDRIVE (Auto-Convert Share Link)${NC}"
+  echo -e "${BOLD}(1) DOWNLOAD — ONEDRIVE (Auto-Convert Share Link)${NC}"
   echo ""
   read -r -p "Paste Share Link / Direct URL OneDrive: " raw_url
   if [[ -z "$raw_url" ]]; then
@@ -158,7 +158,7 @@ menu_onedrive_direct() {
 # (2) Upload Direct OneDrive (rclone)
 menu_rclone_upload() {
   header
-  echo -e "${BOLD}(2) UPLOAD DIRECT ONEDRIVE (rclone)${NC}"
+  echo -e "${BOLD}(8) UPLOAD — ONEDRIVE (rclone Multi-Thread + Auto-Link)${NC}"
   echo ""
   local filename=""
   pick_file "Pilih file yang akan di-upload" filename
@@ -214,7 +214,7 @@ menu_rclone_upload() {
 # (3) Download dengan wget + cookies
 menu_wget_cookies() {
   header
-  echo -e "${BOLD}(3) DOWNLOAD DENGAN WGET + COOKIES${NC}"
+  echo -e "${BOLD}(6) DOWNLOAD — WGET + COOKIES${NC}"
   echo ""
   read -r -p "File cookies [cookies.txt]: " cookies
   cookies="${cookies:-cookies.txt}"
@@ -243,7 +243,7 @@ menu_wget_cookies() {
 # (4) Download dengan aria2 (di VPS)
 menu_aria2_direct() {
   header
-  echo -e "${BOLD}(4) DOWNLOAD DENGAN ARIA2 (di VPS / Cloud Shell)${NC}"
+  echo -e "${BOLD}(5) DOWNLOAD — ARIA2C DIRECT (16 Koneksi + Resume)${NC}"
   echo ""
   read -r -p "Direct link: " dl_url
   if [[ -z "$dl_url" ]]; then
@@ -275,7 +275,7 @@ menu_aria2_direct() {
 # (5) Download Torrent dengan aria2
 menu_aria2_torrent() {
   header
-  echo -e "${BOLD}(5) DOWNLOAD TORRENT DENGAN ARIA2${NC}"
+  echo -e "${BOLD}(7) DOWNLOAD — TORRENT (aria2c Magnet)${NC}"
   echo ""
   read -r -p "Magnet link: " magnet
   if [[ -z "$magnet" ]]; then
@@ -310,7 +310,7 @@ menu_aria2_torrent() {
 # (6) Upload file ke tmpfiles.org
 menu_tmpfiles_upload() {
   header
-  echo -e "${BOLD}(6) UPLOAD FILE KE TMPFILES.ORG${NC}"
+  echo -e "${BOLD}(9) UPLOAD — TMPFILES.ORG (+ Auto Direct URL /dl/)${NC}"
   echo ""
   local filename=""
   pick_file "Pilih file untuk di-upload" filename
@@ -350,7 +350,7 @@ PY
 # (7) Download via MediaFire (mediafire-dl)
 menu_mediafire_dl() {
   header
-  echo -e "${BOLD}(7) DOWNLOAD VIA MEDIAFIRE (mediafire-dl)${NC}"
+  echo -e "${BOLD}(3) DOWNLOAD — MEDIAFIRE (mediafire-dl)${NC}"
   echo ""
 
   if ! command -v mediafire-dl >/dev/null 2>&1; then
@@ -432,7 +432,7 @@ PYEOF
 # (8) Download via Google Drive (gdown + Auto-Convert)
 menu_gdrive_dl() {
   header
-  echo -e "${BOLD}(8) DOWNLOAD VIA GOOGLE DRIVE (gdown + Auto-Convert)${NC}"
+  echo -e "${BOLD}(2) DOWNLOAD — GOOGLE DRIVE (gdown + Auto-Convert)${NC}"
   echo ""
 
   if ! command -v gdown >/dev/null 2>&1; then
@@ -513,7 +513,7 @@ menu_gdrive_dl() {
 # (9) Download via Mega.nz (mega-get / megadl)
 menu_mega_dl() {
   header
-  echo -e "${BOLD}(9) DOWNLOAD VIA MEGA.NZ (mega-get / megadl)${NC}"
+  echo -e "${BOLD}(4) DOWNLOAD — MEGA.NZ (mega-get / megadl)${NC}"
   echo ""
 
   local tool=""
@@ -581,30 +581,37 @@ menu_status() {
 # Main loop
 while true; do
   header
-  echo -e "  ${CYAN}[1]${NC} Download Direct OneDrive (Auto-Convert Share Link)"
-  echo -e "  ${CYAN}[2]${NC} Upload Direct OneDrive (rclone multi-thread)"
-  echo -e "  ${CYAN}[3]${NC} Download dengan wget + Cookies"
-  echo -e "  ${CYAN}[4]${NC} Download dengan aria2c (16 koneksi + resume)"
-  echo -e "  ${CYAN}[5]${NC} Download Torrent dengan aria2c (Magnet)"
-  echo -e "  ${CYAN}[6]${NC} Upload File ke tmpfiles.org (+ auto Direct URL)"
-  echo -e "  ${CYAN}[7]${NC} Download via MediaFire (mediafire-dl)"
-  echo -e "  ${CYAN}[8]${NC} Download via Google Drive (gdown + Auto-Convert)"
-  echo -e "  ${CYAN}[9]${NC} Download via Mega.nz (mega-get / megadl)"
-  echo -e "  ${CYAN}[10]${NC} Cek Status Tools & Remote rclone"
-  echo -e "  ${RED}[0]${NC} Keluar"
+  echo -e "  ${YELLOW}${BOLD}DOWNLOAD — CLOUD HOSTING${NC}"
+  echo -e "   ${CYAN}[ 1]${NC} OneDrive         (Auto-Convert Share Link)"
+  echo -e "   ${CYAN}[ 2]${NC} Google Drive     (gdown + Auto-Convert)"
+  echo -e "   ${CYAN}[ 3]${NC} MediaFire        (mediafire-dl)"
+  echo -e "   ${CYAN}[ 4]${NC} Mega.nz          (mega-get / megadl)"
+  echo ""
+  echo -e "  ${YELLOW}${BOLD}DOWNLOAD — DIRECT & TORRENT${NC}"
+  echo -e "   ${CYAN}[ 5]${NC} aria2c Direct    (16 koneksi + resume)"
+  echo -e "   ${CYAN}[ 6]${NC} wget + Cookies   (Referer & cookies.txt)"
+  echo -e "   ${CYAN}[ 7]${NC} aria2c Torrent   (Magnet, tanpa seeding)"
+  echo ""
+  echo -e "  ${YELLOW}${BOLD}UPLOAD & SHARE${NC}"
+  echo -e "   ${GREEN}[ 8]${NC} OneDrive rclone  (Multi-thread + Auto-Link)"
+  echo -e "   ${GREEN}[ 9]${NC} tmpfiles.org     (API + Direct URL /dl/)"
+  echo ""
+  echo -e "  ${YELLOW}${BOLD}SISTEM${NC}"
+  echo -e "   ${BLUE}[10]${NC} Cek Status Tools & Remote rclone"
+  echo -e "   ${RED}[ 0]${NC} Keluar"
   echo -e "${CYAN}================================================================${NC}"
   read -r -p "Pilih menu [0-10]: " choice
 
   case "$choice" in
     1) menu_onedrive_direct ;;
-    2) menu_rclone_upload ;;
-    3) menu_wget_cookies ;;
-    4) menu_aria2_direct ;;
-    5) menu_aria2_torrent ;;
-    6) menu_tmpfiles_upload ;;
-    7) menu_mediafire_dl ;;
-    8) menu_gdrive_dl ;;
-    9) menu_mega_dl ;;
+    2) menu_gdrive_dl ;;
+    3) menu_mediafire_dl ;;
+    4) menu_mega_dl ;;
+    5) menu_aria2_direct ;;
+    6) menu_wget_cookies ;;
+    7) menu_aria2_torrent ;;
+    8) menu_rclone_upload ;;
+    9) menu_tmpfiles_upload ;;
     10) menu_status ;;
     0) echo -e "${GREEN}Selesai. Sampai jumpa!${NC}"; exit 0 ;;
     *) echo -e "${RED}Pilihan tidak valid.${NC}"; sleep 1 ;;
