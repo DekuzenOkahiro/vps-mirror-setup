@@ -56,14 +56,14 @@ flowchart LR
 Ganti `<USERNAME>` dan `<REPO>` dengan username serta nama repositori GitHub Anda:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/<USERNAME>/<REPO>/main/setup_mirror_vps.sh | bash
+curl -fsSL https://raw.githubusercontent.com/DekuzenOkahiro/vps-mirror-setup/main/setup_mirror_vps.sh | bash
 ```
 
 ### Opsi 2 — Clone & Tentukan Path `rclone.conf`
 
 ```bash
-git clone https://github.com/<USERNAME>/<REPO>.git
-cd <REPO>
+git clone https://github.com/DekuzenOkahiro/vps-mirror-setup.git
+cd vps-mirror-setup
 chmod +x setup_mirror_vps.sh
 ./setup_mirror_vps.sh /home/dokahiro92/rclone.conf
 ```
