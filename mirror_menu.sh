@@ -371,10 +371,125 @@ PYEOF
   pause
 }
 
-# (8) Cek status tools & remote rclone
+# Helper auto-convert Google Drive share link ke https://drive.google.com/uc?id=<ID>
+convert_gdrive_link() {
+  local raw_url="$1"
+  if command -v python3 >/dev/null 2>&1; then
+    python3 - "$raw_url" << 'PYEOF'
+import re, sys
+
+url = sys.argv[1].strip()
+# Sudah format /uc?id=... atau hanya ID mentah
+if re.match(r'^https?://drive\.google\.com/uc\?.*id=[^&]+', url, re.I):
+    print(url)
+    raise SystemExit(0)
+
+# Perbaiki typo umum /uc/id?=ID -> /uc?id=ID
+m_typo = re.search(r'drive\.google\.com/uc/id\?=([A-Za-z0-9_-]+)', url, re.I)
+if m_typo:
+    print(f"https://drive.google.com/uc?id={m_typo.group(1)}")
+    raise SystemExit(0)
+
+# Format /file/d/<ID>/view... atau /open?id=<ID>
+m = re.search(r'drive\.google\.com/file/d/([A-Za-z0-9_-]+)', url, re.I)
+if not m:
+    m = re.search(r'[?&]id=([A-Za-z0-9_-]+)', url, re.I)
+
+if m:
+    print(f"https://drive.google.com/uc?id={m.group(1)}")
+else:
+    print(url)
+PYEOF
+  else
+    echo "$raw_url"
+  fi
+}
+
+# (8) Download via Google Drive (gdown + Auto-Convert)
+menu_gdrive_dl() {
+  header
+  echo -e "${BOLD}(8) DOWNLOAD VIA GOOGLE DRIVE (gdown + Auto-Convert)${NC}"
+  echo ""
+
+  if ! command -v gdown >/dev/null 2>&1; then
+    echo -e "${RED}[ERROR]${NC} gdown belum terinstal."
+    echo "Install dulu dengan:"
+    echo "  pip3 install gdown"
+    echo "  (tambahkan --break-system-packages pada Ubuntu 24.04+/Debian 12+)"
+    pause
+    return
+  fi
+
+  read -r -p "Paste link Google Drive (file / folder / ID): " raw_url
+  if [[ -z "$raw_url" ]]; then
+    echo -e "${RED}[ERROR]${NC} Link Google Drive tidak boleh kosong."
+    pause
+    return
+  fi
+
+  # Jika link folder Google Drive, gunakan mode --folder
+  if [[ "$raw_url" =~ drive\.google\.com/drive/folders/ ]]; then
+    echo ""
+    echo -e "${GREEN}[RUN]${NC} gdown --folder "$raw_url""
+    echo ""
+    gdown --folder "$raw_url"
+    pause
+    return
+  fi
+
+  local gd_url
+  # Jika user hanya memasukkan FILE_ID mentah (tanpa http)
+  if [[ ! "$raw_url" =~ ^https?:// ]] && [[ "$raw_url" =~ ^[A-Za-z0-9_-]{15,}$ ]]; then
+    gd_url="https://drive.google.com/uc?id=${raw_url}"
+  else
+    gd_url="$(convert_gdrive_link "$raw_url")"
+  fi
+
+  echo ""
+  if [[ "$gd_url" != "$raw_url" ]]; then
+    echo -e "${GREEN}[CONVERTED]${NC} Link berhasil dikonversi:"
+    echo -e "  ${CYAN}${gd_url}${NC}"
+  else
+    echo -e "${YELLOW}[INFO]${NC} Menggunakan URL:"
+    echo -e "  ${CYAN}${gd_url}${NC}"
+  fi
+
+  echo ""
+  echo "Pilih tindakan:"
+  echo "  [1] Download dengan gdown (disarankan)"
+  echo "  [2] Selesai (hanya convert link)"
+  echo "  [0] Batal / Kembali"
+  read -r -p "Pilihan Anda [1]: " sub
+  sub="${sub:-1}"
+
+  case "$sub" in
+    1)
+      read -r -p "Nama file output (kosongkan untuk otomatis): " out_name
+      echo ""
+      if [[ -n "$out_name" ]]; then
+        echo -e "${GREEN}[RUN]${NC} gdown --fuzzy -O "$out_name" "$gd_url""
+        echo ""
+        gdown --fuzzy -O "$out_name" "$gd_url"
+      else
+        echo -e "${GREEN}[RUN]${NC} gdown --fuzzy "$gd_url""
+        echo ""
+        gdown --fuzzy "$gd_url"
+      fi
+      ;;
+    2)
+      echo -e "${GREEN}[OK]${NC} Silakan salin link direct di atas."
+      ;;
+    *)
+      echo "Dibatalkan."
+      ;;
+  esac
+  pause
+}
+
+# (9) Cek status tools & remote rclone
 menu_status() {
   header
-  echo -e "${BOLD}(8) STATUS TOOLS & KONFIGURASI RCLONE${NC}"
+  echo -e "${BOLD}(9) STATUS TOOLS & KONFIGURASI RCLONE${NC}"
   echo ""
   printf "%-18s : %s\n" "rclone"          "$(rclone version 2>/dev/null | head -n 1 || echo 'TIDAK DITEMUKAN')"
   printf "%-18s : %s\n" "aria2c"          "$(aria2c --version 2>/dev/null | head -n 1 || echo 'TIDAK DITEMUKAN')"
@@ -402,10 +517,11 @@ while true; do
   echo -e "  ${CYAN}[5]${NC} Download Torrent dengan aria2c (Magnet)"
   echo -e "  ${CYAN}[6]${NC} Upload File ke tmpfiles.org (+ auto Direct URL)"
   echo -e "  ${CYAN}[7]${NC} Download via MediaFire (mediafire-dl)"
-  echo -e "  ${CYAN}[8]${NC} Cek Status Tools & Remote rclone"
+  echo -e "  ${CYAN}[8]${NC} Download via Google Drive (gdown + Auto-Convert)"
+  echo -e "  ${CYAN}[9]${NC} Cek Status Tools & Remote rclone"
   echo -e "  ${RED}[0]${NC} Keluar"
   echo -e "${CYAN}================================================================${NC}"
-  read -r -p "Pilih menu [0-8]: " choice
+  read -r -p "Pilih menu [0-9]: " choice
 
   case "$choice" in
     1) menu_onedrive_direct ;;
@@ -415,7 +531,8 @@ while true; do
     5) menu_aria2_torrent ;;
     6) menu_tmpfiles_upload ;;
     7) menu_mediafire_dl ;;
-    8) menu_status ;;
+    8) menu_gdrive_dl ;;
+    9) menu_status ;;
     0) echo -e "${GREEN}Selesai. Sampai jumpa!${NC}"; exit 0 ;;
     *) echo -e "${RED}Pilihan tidak valid.${NC}"; sleep 1 ;;
   esac
