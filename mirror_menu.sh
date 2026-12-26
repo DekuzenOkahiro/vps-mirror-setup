@@ -510,10 +510,55 @@ menu_gdrive_dl() {
   pause
 }
 
-# (9) Cek status tools & remote rclone
+# (9) Download via Mega.nz (mega-get / megadl)
+menu_mega_dl() {
+  header
+  echo -e "${BOLD}(9) DOWNLOAD VIA MEGA.NZ (mega-get / megadl)${NC}"
+  echo ""
+
+  local tool=""
+  if command -v mega-get >/dev/null 2>&1; then
+    tool="mega-get"
+  elif command -v megadl >/dev/null 2>&1; then
+    tool="megadl"
+  else
+    echo -e "${RED}[ERROR]${NC} MEGAcmd (mega-get) maupun megatools (megadl) belum terinstal."
+    echo "Install megatools cepat dengan:"
+    echo "  sudo apt update && sudo apt install -y megatools"
+    echo "Atau install MEGAcmd resmi (Ubuntu 24.04):"
+    echo "  wget https://mega.nz/linux/repo/xUbuntu_24.04/amd64/megacmd-xUbuntu_24.04_amd64.deb && sudo apt install -y ./megacmd-xUbuntu_24.04_amd64.deb"
+    pause
+    return
+  fi
+
+  read -r -p "Paste link Mega.nz: " mega_url
+  if [[ -z "$mega_url" ]]; then
+    echo -e "${RED}[ERROR]${NC} Link Mega.nz tidak boleh kosong."
+    pause
+    return
+  fi
+
+  # Hilangkan kutip jika user mem-paste link ber-kutip
+  mega_url="${mega_url%\'}"
+  mega_url="${mega_url#\'}"
+  mega_url="${mega_url%\"}"
+  mega_url="${mega_url#\"}"
+
+  echo ""
+  echo -e "${GREEN}[RUN]${NC} Mengunduh menggunakan ${tool}..."
+  echo ""
+  if [[ "$tool" == "mega-get" ]]; then
+    mega-get "$mega_url" .
+  else
+    megadl "$mega_url"
+  fi
+  pause
+}
+
+# (10) Cek status tools & remote rclone
 menu_status() {
   header
-  echo -e "${BOLD}(9) STATUS TOOLS & KONFIGURASI RCLONE${NC}"
+  echo -e "${BOLD}(10) STATUS TOOLS & KONFIGURASI RCLONE${NC}"
   echo ""
   printf "%-18s : %s\n" "rclone"          "$(rclone version 2>/dev/null | head -n 1 || echo 'TIDAK DITEMUKAN')"
   printf "%-18s : %s\n" "aria2c"          "$(aria2c --version 2>/dev/null | head -n 1 || echo 'TIDAK DITEMUKAN')"
@@ -522,6 +567,8 @@ menu_status() {
   printf "%-18s : %s\n" "gdown"           "$(command -v gdown || echo 'TIDAK DITEMUKAN')"
   printf "%-18s : %s\n" "mediafire-dl"    "$(command -v mediafire-dl || echo 'TIDAK DITEMUKAN')"
   printf "%-18s : %s\n" "telegram-upload" "$(command -v telegram-upload || echo 'TIDAK DITEMUKAN')"
+  printf "%-18s : %s\n" "megadl"          "$(command -v megadl || echo 'TIDAK DITEMUKAN')"
+  printf "%-18s : %s\n" "mega-get"        "$(command -v mega-get || echo 'TIDAK DITEMUKAN')"
   echo ""
   echo -e "${BLUE}Lokasi config rclone:${NC}"
   rclone config file || true
@@ -542,10 +589,11 @@ while true; do
   echo -e "  ${CYAN}[6]${NC} Upload File ke tmpfiles.org (+ auto Direct URL)"
   echo -e "  ${CYAN}[7]${NC} Download via MediaFire (mediafire-dl)"
   echo -e "  ${CYAN}[8]${NC} Download via Google Drive (gdown + Auto-Convert)"
-  echo -e "  ${CYAN}[9]${NC} Cek Status Tools & Remote rclone"
+  echo -e "  ${CYAN}[9]${NC} Download via Mega.nz (mega-get / megadl)"
+  echo -e "  ${CYAN}[10]${NC} Cek Status Tools & Remote rclone"
   echo -e "  ${RED}[0]${NC} Keluar"
   echo -e "${CYAN}================================================================${NC}"
-  read -r -p "Pilih menu [0-9]: " choice
+  read -r -p "Pilih menu [0-10]: " choice
 
   case "$choice" in
     1) menu_onedrive_direct ;;
@@ -556,7 +604,8 @@ while true; do
     6) menu_tmpfiles_upload ;;
     7) menu_mediafire_dl ;;
     8) menu_gdrive_dl ;;
-    9) menu_status ;;
+    9) menu_mega_dl ;;
+    10) menu_status ;;
     0) echo -e "${GREEN}Selesai. Sampai jumpa!${NC}"; exit 0 ;;
     *) echo -e "${RED}Pilihan tidak valid.${NC}"; sleep 1 ;;
   esac
