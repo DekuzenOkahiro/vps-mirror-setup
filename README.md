@@ -53,8 +53,6 @@ flowchart LR
 
 ### Opsi 1 — Instalasi Instan (One-Liner)
 
-Ganti `<USERNAME>` dan `<REPO>` dengan username serta nama repositori GitHub Anda:
-
 ```bash
 curl -fsSL https://raw.githubusercontent.com/DekuzenOkahiro/vps-mirror-setup/main/setup_mirror_vps.sh | bash
 ```
