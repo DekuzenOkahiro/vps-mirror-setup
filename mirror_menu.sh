@@ -180,10 +180,34 @@ menu_rclone_upload() {
   echo ""
   echo -e "${GREEN}[RUN]${NC} rclone copy \"$filename\" \"$remote\" -P --onedrive-chunk-size $chunk_size --multi-thread-streams $streams --multi-thread-cutoff $cutoff"
   echo ""
-  rclone copy "$filename" "$remote" -P \
+  if rclone copy "$filename" "$remote" -P \
     --onedrive-chunk-size "$chunk_size" \
     --multi-thread-streams "$streams" \
-    --multi-thread-cutoff "$cutoff"
+    --multi-thread-cutoff "$cutoff"; then
+    local base_name remote_path share_link direct_link
+    base_name="$(basename "$filename")"
+    if [[ "$remote" == *: ]]; then
+      remote_path="${remote}${base_name}"
+    else
+      remote_path="${remote%/}/${base_name}"
+    fi
+    echo ""
+    echo -e "${BLUE}[INFO]${NC} Mengambil link file dari ${remote_path}..."
+    if share_link="$(rclone link "$remote_path" 2>&1)"; then
+      echo ""
+      echo -e "${CYAN}================================================================${NC}"
+      echo -e "${GREEN}Share Link      :${NC} ${share_link}"
+      direct_link="$(convert_onedrive_link "$share_link")"
+      if [[ "$direct_link" != "$share_link" ]]; then
+        echo -e "${CYAN}Direct Download :${NC} ${direct_link}"
+      fi
+      echo -e "${CYAN}================================================================${NC}"
+    else
+      echo -e "${YELLOW}[WARN]${NC} Gagal membuat link otomatis: ${share_link}"
+    fi
+  else
+    echo -e "${RED}[ERROR]${NC} Upload gagal, link tidak dibuat."
+  fi
   pause
 }
 
