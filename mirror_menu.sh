@@ -65,20 +65,65 @@ pick_file() {
   fi
 }
 
+# Helper auto-convert OneDrive / SharePoint share link ke direct download.aspx?share=
+convert_onedrive_link() {
+  local raw_url="$1"
+  if command -v python3 >/dev/null 2>&1; then
+    python3 - "$raw_url" << 'PYEOF'
+import re, sys
+
+url = sys.argv[1].strip()
+# Jika sudah format download.aspx?share=..., kembalikan apa adanya
+if re.search(r'/_layouts/15/download\.aspx\?share=[^&]+', url, re.I):
+    print(url)
+    raise SystemExit(0)
+
+# Match OneDrive/SharePoint link: https://host/:u:/g/personal/<user>/<id> atau /sites/<site>/<id>
+m = re.match(
+    r'^(https?://[^/]+)/:[a-z]+:/[a-z]/((?:personal|sites)/[^/]+)/([^/?#]+)',
+    url,
+    re.I,
+)
+if m:
+    host, scope, share_id = m.groups()
+    print(f"{host}/{scope}/_layouts/15/download.aspx?share={share_id}")
+else:
+    print(url)
+PYEOF
+  else
+    echo "$raw_url"
+  fi
+}
+
 # (1) Download Direct OneDrive
 menu_onedrive_direct() {
   header
-  echo -e "${BOLD}(1) DOWNLOAD DIRECT ONEDRIVE (Share Link)${NC}"
+  echo -e "${BOLD}(1) DOWNLOAD DIRECT ONEDRIVE (Auto-Convert Share Link)${NC}"
   echo ""
-  local default_url="https://ulmacid-my.sharepoint.com/personal/2110415210011_mhs_ulm_ac_id/_layouts/15/download.aspx?share"
-  read -r -p "Share / Redirect URL [$default_url]: " od_url
-  od_url="${od_url:-$default_url}"
+  read -r -p "Paste Share Link / Direct URL OneDrive: " raw_url
+  if [[ -z "$raw_url" ]]; then
+    echo -e "${RED}[ERROR]${NC} URL tidak boleh kosong."
+    pause
+    return
+  fi
+
+  local od_url
+  od_url="$(convert_onedrive_link "$raw_url")"
 
   echo ""
-  echo -e "${YELLOW}Catatan:${NC} Share link OneDrive biasanya paling lancar dibuka di browser."
-  echo "Jika gagal, ambil URL final setelah redirect lalu jalankan dengan:"
-  echo "  [1] aria2c (disarankan di VPS/Cloud Shell)"
-  echo "  [2] wget"
+  if [[ "$od_url" != "$raw_url" ]]; then
+    echo -e "${GREEN}[CONVERTED]${NC} Link berhasil dikonversi ke Direct Download:"
+    echo -e "  ${CYAN}${od_url}${NC}"
+  else
+    echo -e "${YELLOW}[INFO]${NC} Menggunakan URL apa adanya:"
+    echo -e "  ${CYAN}${od_url}${NC}"
+  fi
+
+  echo ""
+  echo "Pilih tindakan:"
+  echo "  [1] Download dengan aria2c (disarankan di VPS/Cloud Shell)"
+  echo "  [2] Download dengan wget"
+  echo "  [3] Selesai (hanya convert link)"
   echo "  [0] Batal / Kembali"
   read -r -p "Pilihan Anda [1]: " sub
   sub="${sub:-1}"
@@ -99,6 +144,9 @@ menu_onedrive_direct() {
       else
         wget --content-disposition -c "$od_url"
       fi
+      ;;
+    3)
+      echo -e "${GREEN}[OK]${NC} Silakan salin link direct di atas."
       ;;
     *)
       echo "Dibatalkan."
@@ -299,7 +347,7 @@ menu_status() {
 # Main loop
 while true; do
   header
-  echo -e "  ${CYAN}[1]${NC} Download Direct OneDrive (Share Link / Redirect)"
+  echo -e "  ${CYAN}[1]${NC} Download Direct OneDrive (Auto-Convert Share Link)"
   echo -e "  ${CYAN}[2]${NC} Upload Direct OneDrive (rclone multi-thread)"
   echo -e "  ${CYAN}[3]${NC} Download dengan wget + Cookies"
   echo -e "  ${CYAN}[4]${NC} Download dengan aria2c (16 koneksi + resume)"
