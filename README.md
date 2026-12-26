@@ -1,6 +1,6 @@
-# ⚡ VPS Mirroring Auto-Setup
+# ⚡ VPS Mirroring Auto-Setup for DekuzenOkahiro
 
-**Siapkan VPS Debian/Ubuntu untuk kebutuhan mirroring hanya dalam satu perintah.**
+** One Command Auto Setup Script VPS Debian/Ubuntu untuk kebutuhan mirroring.**
 
 Unduh otomatis dari Google Drive, MediaFire, dan HTTP — lalu unggah ke Cloud atau Telegram tanpa setup manual berulang.
 
@@ -95,4 +95,4 @@ rclone listremotes
 
 ---
 
-Dibuat untuk mempercepat setup VPS mirroring Anda.  
+Dibuat untuk mempercepat setup VPS mirroring, 26 Desember 2026.  
