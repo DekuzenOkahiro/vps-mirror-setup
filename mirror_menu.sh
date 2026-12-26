@@ -323,10 +323,58 @@ PY
   pause
 }
 
-# (7) Cek status tools & remote rclone
+# (7) Download via MediaFire (mediafire-dl)
+menu_mediafire_dl() {
+  header
+  echo -e "${BOLD}(7) DOWNLOAD VIA MEDIAFIRE (mediafire-dl)${NC}"
+  echo ""
+
+  if ! command -v mediafire-dl >/dev/null 2>&1; then
+    echo -e "${RED}[ERROR]${NC} mediafire-dl belum terinstal."
+    echo "Install dulu dengan:"
+    echo "  pip3 install git+https://github.com/Juvenal-Yescas/mediafire-dl"
+    echo "  (tambahkan --break-system-packages pada Ubuntu 24.04+/Debian 12+)"
+    pause
+    return
+  fi
+
+  read -r -p "Paste link MediaFire (pisahkan spasi jika lebih dari 1): " raw_links
+  if [[ -z "$raw_links" ]]; then
+    echo -e "${RED}[ERROR]${NC} Link MediaFire tidak boleh kosong."
+    pause
+    return
+  fi
+
+  # Pecah menjadi array URL
+  local -a urls=()
+  read -r -a urls <<< "$raw_links"
+
+  local out_name=""
+  if [[ "${#urls[@]}" -eq 1 ]]; then
+    read -r -p "Nama file output (kosongkan untuk otomatis): " out_name
+  fi
+
+  echo ""
+  if [[ "${#urls[@]}" -eq 1 ]] && [[ -n "$out_name" ]] && command -v python3 >/dev/null 2>&1; then
+    echo -e "${GREEN}[RUN]${NC} mediafire_dl.download("${urls[0]}", "$out_name")"
+    echo ""
+    python3 - "${urls[0]}" "$out_name" << 'PYEOF'
+import sys, mediafire_dl
+url, out = sys.argv[1], sys.argv[2]
+mediafire_dl.download(url, out, quiet=False)
+PYEOF
+  else
+    echo -e "${GREEN}[RUN]${NC} mediafire-dl ${urls[*]}"
+    echo ""
+    mediafire-dl "${urls[@]}"
+  fi
+  pause
+}
+
+# (8) Cek status tools & remote rclone
 menu_status() {
   header
-  echo -e "${BOLD}(7) STATUS TOOLS & KONFIGURASI RCLONE${NC}"
+  echo -e "${BOLD}(8) STATUS TOOLS & KONFIGURASI RCLONE${NC}"
   echo ""
   printf "%-18s : %s\n" "rclone"          "$(rclone version 2>/dev/null | head -n 1 || echo 'TIDAK DITEMUKAN')"
   printf "%-18s : %s\n" "aria2c"          "$(aria2c --version 2>/dev/null | head -n 1 || echo 'TIDAK DITEMUKAN')"
@@ -353,10 +401,11 @@ while true; do
   echo -e "  ${CYAN}[4]${NC} Download dengan aria2c (16 koneksi + resume)"
   echo -e "  ${CYAN}[5]${NC} Download Torrent dengan aria2c (Magnet)"
   echo -e "  ${CYAN}[6]${NC} Upload File ke tmpfiles.org (+ auto Direct URL)"
-  echo -e "  ${CYAN}[7]${NC} Cek Status Tools & Remote rclone"
+  echo -e "  ${CYAN}[7]${NC} Download via MediaFire (mediafire-dl)"
+  echo -e "  ${CYAN}[8]${NC} Cek Status Tools & Remote rclone"
   echo -e "  ${RED}[0]${NC} Keluar"
   echo -e "${CYAN}================================================================${NC}"
-  read -r -p "Pilih menu [0-7]: " choice
+  read -r -p "Pilih menu [0-8]: " choice
 
   case "$choice" in
     1) menu_onedrive_direct ;;
@@ -365,7 +414,8 @@ while true; do
     4) menu_aria2_direct ;;
     5) menu_aria2_torrent ;;
     6) menu_tmpfiles_upload ;;
-    7) menu_status ;;
+    7) menu_mediafire_dl ;;
+    8) menu_status ;;
     0) echo -e "${GREEN}Selesai. Sampai jumpa!${NC}"; exit 0 ;;
     *) echo -e "${RED}Pilihan tidak valid.${NC}"; sleep 1 ;;
   esac
