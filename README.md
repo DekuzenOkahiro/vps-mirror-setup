@@ -78,6 +78,25 @@ RCLONE_CONF_SRC=/path/ke/rclone.conf ./setup_mirror_vps.sh
 
 ---
 
+## 🎛️ Menu Interaktif (GUI Terminal)
+
+Setelah instalasi selesai, jalankan menu interaktif untuk langsung melakukan download, upload, auto-convert link OneDrive, dan konversi URL `tmpfiles.org` tanpa menghafal perintah:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/DekuzenOkahiro/vps-mirror-setup/main/mirror_menu.sh -o mirror_menu.sh && bash mirror_menu.sh
+```
+
+Menu yang tersedia:
+- **`[1]`** Download Direct OneDrive (*auto-convert share link* ke `download.aspx?share=...`)
+- **`[2]`** Upload Direct OneDrive (`rclone` multi-thread)
+- **`[3]`** Download dengan `wget` + Cookies
+- **`[4]`** Download dengan `aria2c` (16 koneksi + resume)
+- **`[5]`** Download Torrent dengan `aria2c` (Magnet)
+- **`[6]`** Upload File ke `tmpfiles.org` (+ otomatis tampilkan direct URL `/dl/`)
+- **`[7]`** Cek Status Tools & Remote `rclone`
+
+---
+
 ## ✅ Verifikasi Setelah Instalasi
 
 Jika perintah `cargo` atau `rustc` belum langsung dikenali di sesi terminal saat ini, muat ulang environment Rust terlebih dahulu:
@@ -95,4 +114,4 @@ rclone listremotes
 
 ---
 
-Dibuat untuk mempercepat setup VPS mirroring, 26 Desember 2026.  
+Dibuat untuk mempercepat setup VPS mirroring, 26 Desember 2026.
