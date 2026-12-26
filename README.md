@@ -1,37 +1,39 @@
 # ⚡ VPS Mirroring Auto-Setup for DekuzenOkahiro
 
-**One Command Auto Setup Script VPS Debian/Ubuntu untuk kebutuhan mirroring**
+**One Command Auto Setup & Menu Interaktif Mirroring untuk VPS Debian/Ubuntu dan Google Cloud Shell**
 
-Unduh otomatis dari Google Drive, MediaFire, dan HTTP — lalu unggah ke Cloud atau Telegram tanpa setup manual berulang.
+Unduh otomatis dari OneDrive, Google Drive, MediaFire, Torrent, dan HTTP — lalu unggah ke Cloud (`rclone`) atau `tmpfiles.org` langsung dari terminal tanpa setup manual berulang.
 
 ---
 
 ## 🧭 Apa ini?
 
-Satu script `idempotent` yang otomatis menyiapkan seluruh lingkungan mirroring dari VPS kosong hingga siap pakai:
+Dua script ringan dan `idempotent` yang bekerja saling melengkapi:
+1. **`setup_mirror_vps.sh`** — menyiapkan seluruh lingkungan mirroring dari VPS kosong hingga siap pakai.
+2. **`mirror_menu.sh`** — menu interaktif terminal (GUI TUI) untuk langsung mengeksekusi semua perintah mirroring tanpa menghafal sintaks.
 
 ```mermaid
 flowchart LR
-    A["VPS Baru<br/>(Ubuntu / Debian)"] --> B["1. Update &<br/>Paket Sistem"]
-    B --> C["2. Rust Toolchain<br/>(rustup & cargo)"]
-    C --> D["3. Tools Python<br/>(gdown, mediafire-dl,<br/>telegram-upload)"]
-    D --> E["4. Konfigurasi<br/>rclone.conf (chmod 600)"]
-    E --> F["Siap Mirroring!"]
+    A["VPS Baru /<br/>Cloud Shell"] --> B["setup_mirror_vps.sh<br/>(Paket, Rust, Python,<br/>rclone.conf)"]
+    B --> C["mirror_menu.sh<br/>(Menu Interaktif 1-9)"]
+    C --> D["Download<br/>(OneDrive, GDrive,<br/>MediaFire, aria2, wget)"]
+    C --> E["Upload<br/>(rclone + Auto-Link,<br/>tmpfiles.org + /dl/)"]
 ```
 
 ---
 
 ## ✨ Keunggulan
 
-- **Sekali jalan (*One-Liner*)** — tidak perlu mengetik perintah instalasi satu per satu.
+- **Sekali jalan (*One-Liner*)** — tidak perlu mengetik perintah instalasi satu per satu, termasuk opsi auto-hapus file installer setelah selesai.
 - **Tahan banting (*Idempotent*)** — aman dijalankan ulang; otomatis mendeteksi apakah `rustup` sudah terpasang.
 - **Kompatibel Ubuntu 24.04+ & Debian 12+** — otomatis menambahkan flag `--break-system-packages` saat terdeteksi lingkungan PEP 668 (`EXTERNALLY-MANAGED`).
+- **Ramah Google Cloud Shell** — berjalan penuh di terminal tanpa butuh desktop/X11.
 - **Aman untuk kredensial** — tidak menghentikan script jika `rclone.conf` belum diunggah, dan otomatis mengunci permission ke `600`.
-- **Verifikasi instan** — mencetak ringkasan versi seluruh tool begitu setup selesai.
+- **Auto-Convert & Auto-Link bawaan** — otomatis mengonversi share link OneDrive/SharePoint, Google Drive, `tmpfiles.org`, serta menampilkan share link & direct link setelah upload `rclone`.
 
 ---
 
-## 📦 Paket & Tools
+## 📦 Paket & Tools yang Diinstal
 
 | Kategori | Paket / Tool | Fungsi Utama |
 | :--- | :--- | :--- |
@@ -47,17 +49,17 @@ flowchart LR
 ## 🚀 Mulai Cepat
 
 ### Prasyarat
-- VPS berbasis **Ubuntu** (20.04 / 22.04 / 24.04) atau **Debian** (11 / 12)
+- VPS berbasis **Ubuntu** (20.04 / 22.04 / 24.04), **Debian** (11 / 12), atau **Google Cloud Shell**
 - Akses `root` atau akun dengan `sudo`
 - Koneksi internet aktif
 
-### Opsi 1 — Instalasi Instan (One-Liner)
+### 1. Jalankan Auto-Setup VPS (One-Liner + Auto-Hapus)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/DekuzenOkahiro/vps-mirror-setup/main/setup_mirror_vps.sh -o setup_mirror_vps.sh && bash setup_mirror_vps.sh && rm -f setup_mirror_vps.sh
 ```
 
-### Opsi 2 — Clone & Tentukan Path `rclone.conf`
+#### Alternatif: Clone & Tentukan Path `rclone.conf`
 
 ```bash
 git clone https://github.com/DekuzenOkahiro/vps-mirror-setup.git
@@ -78,22 +80,34 @@ RCLONE_CONF_SRC=/path/ke/rclone.conf ./setup_mirror_vps.sh
 
 ---
 
-## 🎛️ Menu Interaktif (GUI Terminal)
+## 🎛️ Menu Interaktif (`mirror_menu.sh`)
 
-Setelah instalasi selesai, jalankan menu interaktif untuk langsung melakukan download, upload, auto-convert link OneDrive, dan konversi URL `tmpfiles.org` tanpa menghafal perintah:
+Setelah instalasi selesai, jalankan menu interaktif langsung di terminal:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/DekuzenOkahiro/vps-mirror-setup/main/mirror_menu.sh -o mirror_menu.sh && bash mirror_menu.sh
 ```
 
-Menu yang tersedia:
-- **`[1]`** Download Direct OneDrive (*auto-convert share link* ke `download.aspx?share=...`)
-- **`[2]`** Upload Direct OneDrive (`rclone` multi-thread)
-- **`[3]`** Download dengan `wget` + Cookies
-- **`[4]`** Download dengan `aria2c` (16 koneksi + resume)
-- **`[5]`** Download Torrent dengan `aria2c` (Magnet)
-- **`[6]`** Upload File ke `tmpfiles.org` (+ otomatis tampilkan direct URL `/dl/`)
-- **`[7]`** Cek Status Tools & Remote `rclone`
+> [!TIP]
+> Jika Anda baru saja memperbarui `mirror_menu.sh` di GitHub dan ingin melewati cache CDN, jalankan:
+> ```bash
+> rm -f mirror_menu.sh && curl -fsSL "https://raw.githubusercontent.com/DekuzenOkahiro/vps-mirror-setup/main/mirror_menu.sh?t=$(date +%s)" -o mirror_menu.sh && bash mirror_menu.sh
+> ```
+
+### Daftar Menu yang Tersedia
+
+| Menu | Fitur | Keterangan |
+| :---: | :--- | :--- |
+| **`[1]`** | **Download Direct OneDrive** | Auto-convert share link (`/:u:/g/personal/...` & `/sites/...`) ke `download.aspx?share=...`, unduh via `aria2c` / `wget`, atau hanya convert |
+| **`[2]`** | **Upload Direct OneDrive (`rclone`)** | Pemilih file bernomor otomatis, upload multi-thread (`120M` chunk, `8` stream), lalu otomatis tampilkan **Share Link** & **Direct Download** (`rclone link`) |
+| **`[3]`** | **Download `wget` + Cookies** | Mendukung `cookies.txt` & custom header `referer` (mis. Needrom) |
+| **`[4]`** | **Download `aria2c` (Direct)** | Multi-koneksi `-x 16 -s 16 -k 1M` dengan resume otomatis (`-c`) |
+| **`[5]`** | **Download Torrent (`aria2c`)** | Magnet link tanpa seeding, IPv6 nonaktif, DHT/LPD/PEX aktif + tracker publik bawaan |
+| **`[6]`** | **Upload `tmpfiles.org`** | Upload file via `curl` API & otomatis tampilkan URL halaman + link **Direct Download (`/dl/`)** |
+| **`[7]`** | **Download via MediaFire** | Menggunakan `mediafire-dl` (mendukung multi-link sekaligus & nama file output kustom) |
+| **`[8]`** | **Download via Google Drive** | Menggunakan `gdown` (auto-convert `/file/d/.../view`, `/open?id=...`, atau ID mentah ke `/uc?id=...`, serta dukungan link folder) |
+| **`[9]`** | **Cek Status & Remote `rclone`** | Menampilkan versi semua tool, lokasi `rclone.conf`, dan daftar remote aktif |
+| **`[0]`** | **Keluar** | Menutup menu interaktif |
 
 ---
 
@@ -111,6 +125,13 @@ Pastikan remote `rclone` sudah terbaca dengan benar:
 rclone config file
 rclone listremotes
 ```
+
+---
+
+## 🔒 Catatan Keamanan
+
+> [!CAUTION]
+> **Jangan pernah meng-upload `rclone.conf`, file `.env`, atau session Telegram (`.session`) ke repositori GitHub publik** karena mengandung token akses dan kredensial akun Anda. Gunakan `.gitignore` untuk mencegah file sensitif ikut ter-commit.
 
 ---
 
