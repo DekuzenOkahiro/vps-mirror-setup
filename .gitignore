@@ -1,0 +1,27 @@
+# Kredensial & konfigurasi sensitif
+rclone.conf
+*.conf
+.env
+.env.*
+
+# Session Telegram & token
+*.session
+*.session-journal
+telegram-upload.json
+
+# Log & file sementara
+*.log
+tmp/
+downloads/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
