@@ -54,7 +54,7 @@ flowchart LR
 ### Opsi 1 — Instalasi Instan (One-Liner)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/DekuzenOkahiro/vps-mirror-setup/main/setup_mirror_vps.sh -o setup_mirror_vps.sh && bash setup_mirror_vps.sh
+curl -fsSL https://raw.githubusercontent.com/DekuzenOkahiro/vps-mirror-setup/main/setup_mirror_vps.sh -o setup_mirror_vps.sh && bash setup_mirror_vps.sh && rm -f setup_mirror_vps.sh
 ```
 
 ### Opsi 2 — Clone & Tentukan Path `rclone.conf`
