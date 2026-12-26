@@ -2,7 +2,7 @@
 
 **One Command Auto Setup & Menu Interaktif Mirroring untuk VPS Debian/Ubuntu dan Google Cloud Shell**
 
-Unduh otomatis dari OneDrive, Google Drive, MediaFire, Torrent, dan HTTP — lalu unggah ke Cloud (`rclone`) atau `tmpfiles.org` langsung dari terminal tanpa setup manual berulang.
+Unduh otomatis dari OneDrive, Google Drive, MediaFire, Mega.nz, Torrent, dan HTTP — lalu unggah ke Cloud (`rclone`) atau `tmpfiles.org` langsung dari terminal tanpa setup manual berulang.
 
 ---
 
@@ -10,13 +10,13 @@ Unduh otomatis dari OneDrive, Google Drive, MediaFire, Torrent, dan HTTP — lal
 
 Dua script ringan dan `idempotent` yang bekerja saling melengkapi:
 1. **`setup_mirror_vps.sh`** — menyiapkan seluruh lingkungan mirroring dari VPS kosong hingga siap pakai.
-2. **`mirror_menu.sh`** — menu interaktif terminal (GUI TUI) untuk langsung mengeksekusi semua perintah mirroring tanpa menghafal sintaks.
+2. **`mirror_menu.sh`** — menu interaktif terminal (GUI TUI) yang sudah dikelompokkan rapi untuk langsung mengeksekusi semua perintah mirroring tanpa menghafal sintaks.
 
 ```mermaid
 flowchart LR
-    A["VPS Baru /<br/>Cloud Shell"] --> B["setup_mirror_vps.sh<br/>(Paket, Rust, Python,<br/>rclone.conf)"]
-    B --> C["mirror_menu.sh<br/>(Menu Interaktif 1-9)"]
-    C --> D["Download<br/>(OneDrive, GDrive,<br/>MediaFire, aria2, wget)"]
+    A["VPS Baru /<br/>Cloud Shell"] --> B["setup_mirror_vps.sh<br/>(Paket, Rust, Python,<br/>megatools, rclone.conf)"]
+    B --> C["mirror_menu.sh<br/>(Menu Terkelompok 1-10)"]
+    C --> D["Download<br/>(OneDrive, GDrive, MediaFire,<br/>Mega.nz, aria2c, wget)"]
     C --> E["Upload<br/>(rclone + Auto-Link,<br/>tmpfiles.org + /dl/)"]
 ```
 
@@ -29,7 +29,7 @@ flowchart LR
 - **Kompatibel Ubuntu 24.04+ & Debian 12+** — otomatis menambahkan flag `--break-system-packages` saat terdeteksi lingkungan PEP 668 (`EXTERNALLY-MANAGED`).
 - **Ramah Google Cloud Shell** — berjalan penuh di terminal tanpa butuh desktop/X11.
 - **Aman untuk kredensial** — tidak menghentikan script jika `rclone.conf` belum diunggah, dan otomatis mengunci permission ke `600`.
-- **Auto-Convert & Auto-Link bawaan** — otomatis mengonversi share link OneDrive/SharePoint, Google Drive, `tmpfiles.org`, serta menampilkan share link & direct link setelah upload `rclone`.
+- **Auto-Convert & Auto-Link bawaan** — otomatis mengonversi share link OneDrive/SharePoint, Google Drive, `tmpfiles.org`, serta menampilkan **Share Link** & **Direct Download** setelah upload `rclone`.
 
 ---
 
@@ -38,7 +38,7 @@ flowchart LR
 | Kategori | Paket / Tool | Fungsi Utama |
 | :--- | :--- | :--- |
 | **Sistem & Build** | `curl`, `git`, `ca-certificates`, `build-essential` | Dependensi unduh & kompilasi paket |
-| **Cloud & Download** | `rclone`, `aria2` | Sinkronisasi multi-cloud & download manager cepat |
+| **Cloud & Download** | `rclone`, `aria2`, `megatools` | Sinkronisasi multi-cloud, download manager cepat & Mega.nz (`megadl`) |
 | **Runtime Python** | `python3`, `python3-pip`, `python3-venv` | Lingkungan & package manager Python |
 | **Rust Toolchain** | `rustup`, `cargo`, `rustc` | Diinstal otomatis & diaktifkan pada channel `stable` |
 | **Mirroring CLI** | `gdown`, `mediafire-dl`, `telegram-upload` | Unduh Google Drive / MediaFire & unggah ke Telegram |
@@ -89,25 +89,26 @@ curl -fsSL https://raw.githubusercontent.com/DekuzenOkahiro/vps-mirror-setup/mai
 ```
 
 > [!TIP]
-> Jika Anda baru saja memperbarui `mirror_menu.sh` di GitHub dan ingin melewati cache CDN, jalankan:
+> Jika Anda baru saja memperbarui `mirror_menu.sh` di GitHub dan ingin melewati cache CDN:
 > ```bash
 > rm -f mirror_menu.sh && curl -fsSL "https://raw.githubusercontent.com/DekuzenOkahiro/vps-mirror-setup/main/mirror_menu.sh?t=$(date +%s)" -o mirror_menu.sh && bash mirror_menu.sh
 > ```
 
-### Daftar Menu yang Tersedia
+### Daftar Menu
 
-| Menu | Fitur | Keterangan |
-| :---: | :--- | :--- |
-| **`[1]`** | **Download Direct OneDrive** | Auto-convert share link (`/:u:/g/personal/...` & `/sites/...`) ke `download.aspx?share=...`, unduh via `aria2c` / `wget`, atau hanya convert |
-| **`[2]`** | **Upload Direct OneDrive (`rclone`)** | Pemilih file bernomor otomatis, upload multi-thread (`120M` chunk, `8` stream), lalu otomatis tampilkan **Share Link** & **Direct Download** (`rclone link`) |
-| **`[3]`** | **Download `wget` + Cookies** | Mendukung `cookies.txt` & custom header `referer` (mis. Needrom) |
-| **`[4]`** | **Download `aria2c` (Direct)** | Multi-koneksi `-x 16 -s 16 -k 1M` dengan resume otomatis (`-c`) |
-| **`[5]`** | **Download Torrent (`aria2c`)** | Magnet link tanpa seeding, IPv6 nonaktif, DHT/LPD/PEX aktif + tracker publik bawaan |
-| **`[6]`** | **Upload `tmpfiles.org`** | Upload file via `curl` API & otomatis tampilkan URL halaman + link **Direct Download (`/dl/`)** |
-| **`[7]`** | **Download via MediaFire** | Menggunakan `mediafire-dl` (mendukung multi-link sekaligus & nama file output kustom) |
-| **`[8]`** | **Download via Google Drive** | Menggunakan `gdown` (auto-convert `/file/d/.../view`, `/open?id=...`, atau ID mentah ke `/uc?id=...`, serta dukungan link folder) |
-| **`[9]`** | **Cek Status & Remote `rclone`** | Menampilkan versi semua tool, lokasi `rclone.conf`, dan daftar remote aktif |
-| **`[0]`** | **Keluar** | Menutup menu interaktif |
+| Kategori | Menu | Fitur | Keterangan |
+| :--- | :---: | :--- | :--- |
+| **Download — Cloud Hosting** | **`[ 1]`** | **OneDrive** | Auto-convert share link (`/:u:/g/personal/...` & `/sites/...`) ke `download.aspx?share=...`, unduh via `aria2c` / `wget`, atau hanya convert |
+| | **`[ 2]`** | **Google Drive** | Menggunakan `gdown` (auto-convert `/file/d/.../view`, `/open?id=...`, ID mentah ke `/uc?id=...`, serta link folder `--folder`) |
+| | **`[ 3]`** | **MediaFire** | Menggunakan `mediafire-dl` (mendukung multi-link sekaligus & nama file output kustom) |
+| | **`[ 4]`** | **Mega.nz** | Otomatis menggunakan `mega-get` (`MEGAcmd`) jika terinstal, atau `megadl` (`megatools`) |
+| **Download — Direct & Torrent** | **`[ 5]`** | **aria2c Direct** | Multi-koneksi `-x 16 -s 16 -k 1M` dengan resume otomatis (`-c`) |
+| | **`[ 6]`** | **wget + Cookies** | Mendukung `cookies.txt` & custom header `referer` (mis. Needrom) |
+| | **`[ 7]`** | **aria2c Torrent** | Magnet link tanpa seeding, IPv6 nonaktif, DHT/LPD/PEX aktif + tracker publik bawaan |
+| **Upload & Share** | **`[ 8]`** | **OneDrive `rclone`** | Pemilih file bernomor otomatis, upload multi-thread (`120M` chunk, `8` stream), lalu otomatis tampilkan **Share Link** & **Direct Download** (`rclone link`) |
+| | **`[ 9]`** | **tmpfiles.org** | Upload file via `curl` API & otomatis tampilkan URL halaman + link **Direct Download (`/dl/`)** |
+| **Sistem** | **`[10]`** | **Cek Status & Remote `rclone`** | Menampilkan versi semua tool (termasuk `megadl`/`mega-get`), lokasi `rclone.conf`, dan daftar remote aktif |
+| | **`[ 0]`** | **Keluar** | Menutup menu interaktif |
 
 ---
 
