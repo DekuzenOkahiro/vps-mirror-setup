@@ -47,10 +47,11 @@ ${SUDO} apt-get install -y \
   build-essential \
   rclone \
   aria2 \
+  megatools \
   python3 \
   python3-pip \
   python3-venv
-log_ok "Paket dasar (rclone, aria2, python3-pip, git, curl, build-essential) terinstal."
+log_ok "Paket dasar (rclone, aria2, megatools, python3-pip, git, curl, build-essential) terinstal."
 
 # ==============================================================================
 # 2. Install Rust (rustup & cargo) dan set default ke stable
@@ -128,6 +129,7 @@ log_ok "SETUP VPS MIRRORING SELESAI!"
 echo "=================================================================="
 printf "%-18s : %s\n" "rclone"          "$(rclone version 2>/dev/null | head -n 1 || echo 'tidak ditemukan')"
 printf "%-18s : %s\n" "aria2c"          "$(aria2c --version 2>/dev/null | head -n 1 || echo 'tidak ditemukan')"
+printf "%-18s : %s\n" "megadl"          "$(command -v megadl || echo 'tidak ditemukan')"
 printf "%-18s : %s\n" "rustc"           "$(rustc --version 2>/dev/null || echo 'tidak ditemukan')"
 printf "%-18s : %s\n" "cargo"           "$(cargo --version 2>/dev/null || echo 'tidak ditemukan')"
 printf "%-18s : %s\n" "gdown"           "$(command -v gdown || echo 'tidak ditemukan')"
