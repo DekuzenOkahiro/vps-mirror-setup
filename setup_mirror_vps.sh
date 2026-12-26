@@ -32,7 +32,8 @@ else
 fi
 
 # Path sumber rclone.conf (bisa diubah via argumen ke-1 atau env RCLONE_CONF_SRC)
-RCLONE_CONF_SRC="${1:-${RCLONE_CONF_SRC:-/home/dokahiro92/rclone.conf}}"
+# Jika tidak diberikan, prioritas utama: ./rclone.conf -> /home/dokahiro92/rclone.conf
+RCLONE_CONF_SRC="${1:-${RCLONE_CONF_SRC:-}}"
 
 # ==============================================================================
 # 1. Update sistem & install paket dasar
@@ -98,9 +99,9 @@ log_ok "Tools Python berhasil diinstal."
 log_info "Memeriksa lokasi konfigurasi rclone..."
 rclone config file || true
 
-# Cari file rclone.conf jika path default tidak ada
-if [[ ! -f "${RCLONE_CONF_SRC}" ]]; then
-  for candidate in "${PWD}/rclone.conf" "${HOME}/rclone.conf" "${HOME}/.config/rclone/rclone.conf"; do
+# Cari file rclone.conf: prioritaskan direktori saat ini, lalu /home/dokahiro92/rclone.conf
+if [[ -z "${RCLONE_CONF_SRC}" ]] || [[ ! -f "${RCLONE_CONF_SRC}" ]]; then
+  for candidate in "${PWD}/rclone.conf" "/home/dokahiro92/rclone.conf" "${HOME}/rclone.conf" "${HOME}/.config/rclone/rclone.conf"; do
     if [[ -f "${candidate}" ]]; then
       RCLONE_CONF_SRC="${candidate}"
       break
