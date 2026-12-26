@@ -32,7 +32,7 @@ else
 fi
 
 # Path sumber rclone.conf (bisa diubah via argumen ke-1 atau env RCLONE_CONF_SRC)
-# Jika tidak diberikan, prioritas utama: ./rclone.conf -> /home/dokahiro92/rclone.conf
+# Jika tidak diberikan, prioritas utama: ./rclone.conf -> /home/dekuzenokahiro92/rclone.conf
 RCLONE_CONF_SRC="${1:-${RCLONE_CONF_SRC:-}}"
 
 # ==============================================================================
